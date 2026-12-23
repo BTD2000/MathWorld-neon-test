@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic Metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="MathWorldLogo v1.1.png">
+
+    <!-- Page Title -->
+    <title>Admin Panel - MathWorld</title>
+
+    <!-- Theme -->
+    <script>
+        (function () {
+            const saved = localStorage.getItem("theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme =
+                saved || (prefersDark ? "dark" : "light");
+        })();
+    </script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase -->
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- BBCode -->
+    <script type="application/x-neon-script" data-neon-src="bbcode.js"></script>
+
+    <!-- Core JavaScript -->
+    
+    <script type="application/x-neon-script" data-neon-src="layout.js"></script>
+    <script type="application/x-neon-script" data-neon-src="auth-ui.js"></script>
+    <script type="application/x-neon-script" data-neon-src="script.js"></script>
+
+    <!-- Page JavaScript -->
+    <script type="application/x-neon-script" data-neon-src="admin.js"></script>
+</head>
+<body>
+
+    <div class="layout">
+
+        <!-- Navigation -->
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <!-- Main Content -->
+        <main>
+          <h1>Admin Panel</h1>
+          <p>Manage MathWorld from one place.</p>
+
+          <div class="admin-dashboard">
+            <a href="users.html" class="admin-card">
+              <h2>Users</h2>
+              <p>View users and manage their roles.</p>
+            </a>
+
+            <a href="suggestions.html" class="admin-card">
+              <h2>Problem Suggestions</h2>
+              <p>Review, approve, or reject submitted problems.</p>
+            </a>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="site-footer" id="siteFooter"></footer>
+
+    </div>
+
+    <script type="module" src="neon-bootstrap.js"></script>
+</body>
+</html>
