@@ -11,7 +11,7 @@
         saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=1.0.2">
+  <link rel="stylesheet" href="style.css?v=1.0.3">
   <script type="application/x-neon-script" data-neon-src="layout.js"></script>
   <script type="application/x-neon-script" data-neon-src="auth-ui.js"></script>
   <script type="application/x-neon-script" data-neon-src="script.js"></script>
@@ -36,7 +36,7 @@
             </div>
           </div>
 
-          <form id="usernameForm" class="settings-form">
+          <form id="usernameForm" class="settings-form" novalidate>
             <label for="usernameInput">Your username</label>
             <div class="username-input-wrap">
               <span aria-hidden="true">@</span>
@@ -62,7 +62,7 @@
             </div>
           </div>
 
-          <form id="passwordForm" class="settings-form" method="post">
+          <form id="passwordForm" class="settings-form" method="post" novalidate>
             <label for="currentPassword">Current password</label>
             <input id="currentPassword" name="currentPassword" type="password"
               autocomplete="current-password" required>
@@ -101,6 +101,6 @@
     </main>
     <footer class="site-footer" id="siteFooter"></footer>
   </div>
-  <script type="module" src="neon-bootstrap.js?v=1.0.2"></script>
+  <script type="module" src="neon-bootstrap.js?v=1.0.3"></script>
 </body>
 </html>
