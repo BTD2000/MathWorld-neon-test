@@ -3,12 +3,11 @@
    PURPOSE: Provide shared theme, navigation, and page utilities.
    ===================================================== */
 
-// ===== 1. Theme toggle =====
+// ===== 1. Theme selection =====
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("theme", theme);
-  updateToggleLabel();
 }
 
 
