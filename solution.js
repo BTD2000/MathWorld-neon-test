@@ -247,6 +247,9 @@ async function loadSolution() {
         return;
     }
 
+    // Set the browser tab title using the associated problem.
+    document.title = `Solution: ${data.problems.title} - MathWorld`;
+
     // Display problem
     renderProblem(data.problems);
 
