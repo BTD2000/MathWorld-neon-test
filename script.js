@@ -19,6 +19,7 @@
 })();
 
 function applyTheme(theme) {
+  if (theme !== "custom") document.documentElement.removeAttribute("style");
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("theme", theme);
 }
