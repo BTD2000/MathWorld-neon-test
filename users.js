@@ -3,7 +3,7 @@
    PURPOSE: Load and manage the user administration list.
    ===================================================== */
 
-document.addEventListener("DOMContentLoaded", async () => {
+(async function initUsersPage() {
   const usersList = document.getElementById("users-list");
 
   let currentUser;
@@ -41,6 +41,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    // Reveal user data only after access has been verified.
+    document.getElementById("usersContent").hidden = false;
     await loadUsers();
 
   } catch (error) {
@@ -156,4 +158,4 @@ document.addEventListener("DOMContentLoaded", async () => {
       usersList.appendChild(card);
     });
   }
-});
+})();
