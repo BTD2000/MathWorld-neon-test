@@ -176,7 +176,7 @@ main h2 {
   overflow-y: auto;
 }
 
-.sidebar h2 {
+.sidebar-brand {
   margin: 0 0 16px;
   font-size: 13px;
   text-transform: uppercase;
@@ -1625,7 +1625,7 @@ select:disabled {
     overflow: visible;
   }
 
-  .sidebar h2 {
+  .sidebar-brand {
     margin-bottom: 10px;
   }
 
