@@ -3,7 +3,7 @@
    PURPOSE: Add interactive behavior to the LaTeX guide.
    ===================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+if (typeof renderMathInElement === "function") {
   renderMathInElement(document.querySelector("main"), {
     delimiters: [
       { left: "$$", right: "$$", display: true },
@@ -13,4 +13,4 @@ document.addEventListener("DOMContentLoaded", () => {
     ],
     throwOnError: false
   });
-});
+}
