@@ -3,6 +3,7 @@
  * This branch uses the isolated Neon "mathworld-test" branch.
  * Database queries retain the existing .from() / .rpc() API.
  */
+const ASSET_VERSION = "1.00";
 const SDK_URL = "https://esm.sh/@neon/neon-js@0.10.3?bundle";
 
 const NEON_AUTH_URL =
@@ -153,7 +154,11 @@ try {
 
   for (const placeholder of placeholders) {
     const script = document.createElement("script");
-    script.src = placeholder.dataset.neonSrc;
+    const scriptUrl = new URL(placeholder.dataset.neonSrc, document.baseURI);
+    if (scriptUrl.origin === window.location.origin) {
+      scriptUrl.searchParams.set("v", ASSET_VERSION);
+    }
+    script.src = scriptUrl.href;
     script.async = false;
 
     await new Promise((resolve, reject) => {
