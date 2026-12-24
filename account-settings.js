@@ -72,6 +72,10 @@
     const confirmation = document.getElementById("confirmNewPassword").value;
     const button = passwordForm.querySelector("button[type='submit']");
 
+    if (!currentPassword) {
+      passwordMessage.textContent = "Enter your current password.";
+      return;
+    }
     if (newPassword.length < 8) {
       passwordMessage.textContent = "Your new password must be at least 8 characters.";
       return;
