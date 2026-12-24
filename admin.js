@@ -15,7 +15,9 @@
     }
 
     // Reveal the dashboard only after access has been verified.
-    document.getElementById("adminContent").hidden = false;
+    const adminContent = document.getElementById("adminContent");
+    adminContent.hidden = false;
+    adminContent.style.display = "";
 
   } catch (error) {
     console.error("Admin access error:", error);
