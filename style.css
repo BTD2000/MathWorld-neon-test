@@ -1726,3 +1726,17 @@ select:disabled {
     height: auto;
   }
 }
+
+
+/* Account area navigation and custom palette controls */
+.account-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.account-link-grid .admin-card{min-width:0}
+.account-link-grid .admin-card h2{margin:0 0 8px}
+.account-stat-link{color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.account-stat-link:hover{border-color:var(--accent);transform:translateY(-2px)}
+.custom-theme-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:20px}
+.custom-theme-form label{display:flex;flex-direction:column;gap:8px;font-weight:600}
+.custom-theme-form input[type=color]{width:100%;height:44px;padding:3px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.custom-theme-form>div,.custom-theme-form>p{grid-column:1/-1}
+.account-theme-grid{max-width:650px}
+@media(max-width:768px){.account-link-grid{grid-template-columns:1fr}.custom-theme-form{grid-template-columns:1fr}}
