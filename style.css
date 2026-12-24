@@ -1740,3 +1740,148 @@ select:disabled {
 .custom-theme-form>div,.custom-theme-form>p{grid-column:1/-1}
 .account-theme-grid{max-width:650px}
 @media(max-width:768px){.account-link-grid{grid-template-columns:1fr}.custom-theme-form{grid-template-columns:1fr}}
+
+
+/* Account settings: profile and security panels */
+.settings-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+  align-items: start;
+}
+.settings-panel {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.settings-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+.settings-panel-heading h2 {
+  margin: 2px 0 6px;
+  font-size: 1.35rem;
+}
+.settings-panel-heading p { margin: 0; }
+.settings-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.settings-icon-security { font-size: 1.5rem; }
+.settings-icon-email { font-size: 1.2rem; }
+.settings-kicker {
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  margin: 0 0 4px !important;
+}
+.settings-description {
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.settings-form label {
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 650;
+  margin-top: 4px;
+}
+.settings-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color .18s, box-shadow .18s;
+}
+.settings-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.username-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.username-input-wrap > span {
+  padding-left: 14px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.username-input-wrap input {
+  border: 0;
+  box-shadow: none !important;
+  background: transparent;
+}
+.username-input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.settings-hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.settings-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.settings-form-footer .btn { flex: 0 0 auto; }
+.settings-message {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+.settings-email-panel { grid-column: 1 / -1; }
+.settings-email-value {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 10px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-panel { padding: 20px; }
+  .settings-email-panel { grid-column: auto; }
+  .settings-form-footer { align-items: stretch; flex-direction: column; }
+  .settings-form-footer .btn { align-self: flex-start; }
+}
