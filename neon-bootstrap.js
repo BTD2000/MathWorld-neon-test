@@ -92,6 +92,14 @@ try {
       };
     },
 
+    async changePassword({ currentPassword, newPassword, revokeOtherSessions = false }) {
+      return neonAuth.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions
+      });
+    },
+
     async verifyOtp({ email, token, type }) {
       if (type !== "signup") {
         return {
