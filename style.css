@@ -1780,7 +1780,7 @@ select:disabled {
   font-size: 1.4rem;
   font-weight: 700;
 }
-.settings-icon-security { font-size: 1.5rem; }
+.settings-icon-security { font-size: 1.25rem; }
 .settings-icon-email { font-size: 1.2rem; }
 .settings-kicker {
   color: var(--accent);
@@ -1797,7 +1797,10 @@ select:disabled {
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+.settings-form > label {
+  margin: 0;
 }
 .settings-form label {
   color: var(--ink);
