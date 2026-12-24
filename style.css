@@ -846,7 +846,9 @@ textarea:focus {
 }
 
 .profile-info h2 {
+  min-width: 0;
   margin: 0 0 5px;
+  overflow-wrap: anywhere;
 }
 
 .profile-info .account-email {
