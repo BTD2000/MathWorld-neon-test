@@ -5,6 +5,19 @@
 
 // ===== 1. Theme selection =====
 
+(function restoreCustomTheme() {
+  if (localStorage.getItem("theme") !== "custom") return;
+  try {
+    const colors = JSON.parse(localStorage.getItem("mathworld_custom_theme") || "null");
+    if (!colors) return;
+    const root = document.documentElement;
+    for (const [key, value] of Object.entries({ bg: colors.bg, panel: colors.panel, ink: colors.ink, accent: colors.accent, "accent-strong": colors.accent, border: colors.border, "hover-bg": colors.border, muted: colors.ink, focus: colors.accent })) {
+      if (value) root.style.setProperty("--" + key, value);
+    }
+    root.style.setProperty("--on-accent", "#ffffff");
+  } catch (error) { console.error("Could not restore custom theme:", error); }
+})();
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("theme", theme);
