@@ -226,7 +226,12 @@ async function loadSolution() {
         .eq("id", solutionId)
         .single();
 
-    // Handle errors
+    // Handle missing records and query errors before reading nested data.
+    if (!data) {
+        solutionStatus.textContent = "Solution not found.";
+        return;
+    }
+
     if (error) {
         solutionStatus.textContent = "Could not load solution.";
         console.error(error);
