@@ -655,17 +655,21 @@ solutionForm.addEventListener("submit", async function (event) {
 
 // ---------- Start ----------
 async function init() {
-  if (!problemId) {
+  if (!Number.isInteger(problemId) || problemId <= 0) {
     statusLine.textContent = "Invalid problem ID.";
     return;
   }
 
   currentUser = await getVerifiedUser();
 
+  const problemLoaded = await loadProblem();
+  if (!problemLoaded) return;
+
   loginPrompt.hidden = currentUser !== null;
   solutionForm.hidden = currentUser === null;
+  document.getElementById("problemExtras").hidden = false;
 
-  await Promise.all([loadProblem(), loadSolutions()]);
+  await loadSolutions();
 }
 
 init();
