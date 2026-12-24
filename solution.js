@@ -107,7 +107,7 @@ function renderProblem(problem) {
     const card = document.createElement("div");
     card.className = "card";
 
-    const title = document.createElement("h3");
+    const title = document.createElement("h1");
     title.textContent = problem.title;
 
     const statement = document.createElement("p");
@@ -127,7 +127,7 @@ function renderSolution(solution) {
     const card = document.createElement("div");
     card.className = "card";
 
-    const heading = document.createElement("h3");
+    const heading = document.createElement("h2");
     heading.textContent = "Solution";
 
     const author = document.createElement("p");
