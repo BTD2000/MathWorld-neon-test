@@ -226,15 +226,18 @@ async function loadSolution() {
         .eq("id", solutionId)
         .single();
 
-    // Handle missing records and query errors before reading nested data.
-    if (!data) {
-        solutionStatus.textContent = "Solution not found.";
+    // Distinguish a missing solution from an actual backend/query failure.
+    if (error) {
+        solutionStatus.textContent =
+            error.code === "PGRST116"
+                ? "Solution not found."
+                : "Could not load solution.";
+        console.error(error);
         return;
     }
 
-    if (error) {
-        solutionStatus.textContent = "Could not load solution.";
-        console.error(error);
+    if (!data) {
+        solutionStatus.textContent = "Solution not found.";
         return;
     }
 
