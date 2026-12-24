@@ -259,6 +259,7 @@ async function loadSolution() {
     // Set back link
     backToProblem.href =
         `problem.html?problem=${data.problem_id}`;
+    backToProblem.hidden = false;
 
     // Render mathematical expressions
     if (typeof renderMathInElement === "function") {
