@@ -162,7 +162,7 @@ async function loadProblem() {
   const card = document.createElement("div");
   card.className = "card";
 
-  const title = document.createElement("h3");
+  const title = document.createElement("h1");
   title.textContent = data.title;
 
   const statement = document.createElement("p");
