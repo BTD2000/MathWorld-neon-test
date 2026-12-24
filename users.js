@@ -42,7 +42,9 @@
     }
 
     // Reveal user data only after access has been verified.
-    document.getElementById("usersContent").hidden = false;
+    const usersContent = document.getElementById("usersContent");
+    usersContent.hidden = false;
+    usersContent.style.display = "";
     await loadUsers();
 
   } catch (error) {
