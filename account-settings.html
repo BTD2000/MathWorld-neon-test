@@ -1,1 +1,106 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings - MathWorld</title><script>(function(){let s=localStorage.getItem("theme");document.documentElement.dataset.theme=s||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")})()</script><link rel="stylesheet" href="style.css"><script type="application/x-neon-script" data-neon-src="layout.js"></script><script type="application/x-neon-script" data-neon-src="auth-ui.js"></script><script type="application/x-neon-script" data-neon-src="script.js"></script><script type="application/x-neon-script" data-neon-src="account-settings.js"></script></head><body><div class="layout"><nav class="sidebar" id="sidebar"></nav><main><p class="account-eyebrow">MY ACCOUNT</p><h1>Settings</h1><p class="account-subtitle">Manage your account information.</p><div id="settingsContent" hidden><section class="card account-settings-card"><h2>Username</h2><form id="usernameForm"><label>Username<input id="usernameInput" autocomplete="username" pattern="[A-Za-z0-9_]{3,30}" required><span class="auth-hint">3–30 characters: letters, numbers and underscores.</span></label><button class="btn btn-primary" type="submit">Save username</button><p id="usernameMessage" role="status"></p></form></section><section class="card account-settings-card"><h2>Email</h2><p id="currentEmail"></p><p class="auth-hint">Changing email is not enabled in this Neon test preview yet.</p></section></div><p id="settingsStatus"></p></main><footer class="site-footer" id="siteFooter"></footer></div><script type="module" src="neon-bootstrap.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings - MathWorld</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      document.documentElement.dataset.theme =
+        saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script type="application/x-neon-script" data-neon-src="layout.js"></script>
+  <script type="application/x-neon-script" data-neon-src="auth-ui.js"></script>
+  <script type="application/x-neon-script" data-neon-src="script.js"></script>
+  <script type="application/x-neon-script" data-neon-src="account-settings.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main>
+      <p class="account-eyebrow">MY ACCOUNT</p>
+      <h1>Settings</h1>
+      <p class="account-subtitle">Manage your profile details and account security.</p>
+
+      <div id="settingsContent" class="settings-layout" hidden>
+        <section class="card settings-panel" aria-labelledby="usernameHeading">
+          <div class="settings-panel-heading">
+            <div class="settings-icon" aria-hidden="true">＠</div>
+            <div>
+              <p class="settings-kicker">PROFILE</p>
+              <h2 id="usernameHeading">Username</h2>
+              <p class="settings-description">This is the public name other MathWorld members see.</p>
+            </div>
+          </div>
+
+          <form id="usernameForm" class="settings-form">
+            <label for="usernameInput">Your username</label>
+            <div class="username-input-wrap">
+              <span aria-hidden="true">@</span>
+              <input id="usernameInput" name="username" autocomplete="username"
+                minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}"
+                placeholder="your_username" required>
+            </div>
+            <p class="settings-hint">3–30 characters. Use letters, numbers, and underscores.</p>
+            <div class="settings-form-footer">
+              <p id="usernameMessage" class="settings-message" role="status" aria-live="polite"></p>
+              <button class="btn btn-primary" type="submit">Save username</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card settings-panel" aria-labelledby="passwordHeading">
+          <div class="settings-panel-heading">
+            <div class="settings-icon settings-icon-security" aria-hidden="true">⌑</div>
+            <div>
+              <p class="settings-kicker">SECURITY</p>
+              <h2 id="passwordHeading">Change password</h2>
+              <p class="settings-description">Choose a new password to keep your account secure.</p>
+            </div>
+          </div>
+
+          <form id="passwordForm" class="settings-form">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" name="currentPassword" type="password"
+              autocomplete="current-password" required>
+
+            <label for="newPassword">New password</label>
+            <input id="newPassword" name="newPassword" type="password"
+              autocomplete="new-password" minlength="8" maxlength="128" required>
+            <p class="settings-hint">Use at least 8 characters.</p>
+
+            <label for="confirmNewPassword">Confirm new password</label>
+            <input id="confirmNewPassword" name="confirmNewPassword" type="password"
+              autocomplete="new-password" minlength="8" maxlength="128" required>
+
+            <div class="settings-form-footer">
+              <p id="passwordMessage" class="settings-message" role="status" aria-live="polite"></p>
+              <button class="btn btn-primary" type="submit">Update password</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card settings-panel settings-email-panel" aria-labelledby="emailHeading">
+          <div class="settings-panel-heading">
+            <div class="settings-icon settings-icon-email" aria-hidden="true">✉</div>
+            <div>
+              <p class="settings-kicker">ACCOUNT</p>
+              <h2 id="emailHeading">Email address</h2>
+              <p class="settings-description">Your email is used to sign in to MathWorld.</p>
+            </div>
+          </div>
+          <p id="currentEmail" class="settings-email-value"></p>
+          <p class="settings-hint">Changing your email is not available in this test preview yet.</p>
+        </section>
+      </div>
+
+      <p id="settingsStatus" role="status"></p>
+    </main>
+    <footer class="site-footer" id="siteFooter"></footer>
+  </div>
+  <script type="module" src="neon-bootstrap.js"></script>
+</body>
+</html>
