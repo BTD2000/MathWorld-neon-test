@@ -3,6 +3,8 @@
  * This branch uses the isolated Neon "mathworld-test" branch.
  * Database queries retain the existing .from() / .rpc() API.
  */
+// Cache-busting version: major +1.00, medium +0.10, small fix +0.01.
+// Update this value and the matching ?v= value in every HTML page together.
 const ASSET_VERSION = "1.00";
 const SDK_URL = "https://esm.sh/@neon/neon-js@0.10.3?bundle";
 
