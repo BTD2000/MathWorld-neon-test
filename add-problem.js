@@ -37,36 +37,42 @@
     submitButton.disabled = true;
     message.textContent = "Adding problem...";
 
-    const splitValues = (value) =>
-      value.split(",").map(item => item.trim()).filter(Boolean);
+    try {
+      const splitValues = (value) =>
+        value.split(",").map(item => item.trim()).filter(Boolean);
 
-    const problem = {
-      title: document.getElementById("title").value.trim(),
-      statement: document.getElementById("statement").value.trim(),
-      topic: document.getElementById("topic").value,
-      difficulty: document.getElementById("difficulty").value
-        ? Number(document.getElementById("difficulty").value)
-        : null,
-      source: document.getElementById("source").value.trim() || null,
-      proposer: document.getElementById("proposer").value.trim() || null,
-      tags: splitValues(document.getElementById("tags").value),
-      proposer_note: document.getElementById("proposerNote").value.trim() || null,
-      see_also: splitValues(document.getElementById("seeAlso").value)
-    };
+      const problem = {
+        title: document.getElementById("title").value.trim(),
+        statement: document.getElementById("statement").value.trim(),
+        topic: document.getElementById("topic").value,
+        difficulty: document.getElementById("difficulty").value
+          ? Number(document.getElementById("difficulty").value)
+          : null,
+        source: document.getElementById("source").value.trim() || null,
+        proposer: document.getElementById("proposer").value.trim() || null,
+        tags: splitValues(document.getElementById("tags").value),
+        proposer_note: document.getElementById("proposerNote").value.trim() || null,
+        see_also: splitValues(document.getElementById("seeAlso").value)
+      };
 
-    const { error } = await db
-      .from("problems")
-      .insert(problem);
+      const { error } = await db
+        .from("problems")
+        .insert(problem);
 
-    if (error) {
-      console.error("Problem insertion error:", error);
-      message.textContent = "Error: " + error.message;
-    } else {
+      if (error) {
+        console.error("Problem insertion error:", error);
+        message.textContent = "Error: " + error.message;
+        return;
+      }
+
       message.textContent = "Problem added successfully!";
       form.reset();
       document.getElementById("proposer").value = profile.username || "";
+    } catch (error) {
+      console.error("Problem submission failed:", error);
+      message.textContent = "Could not add the problem. Please try again.";
+    } finally {
+      submitButton.disabled = false;
     }
-
-    submitButton.disabled = false;
   });
 })();
