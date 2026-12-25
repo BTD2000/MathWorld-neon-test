@@ -203,8 +203,68 @@ function openProblemEditor(data) {
 
   const form = document.createElement("form");
   form.className = "card";
+  // Handle both button clicks and Enter-key form submission in one place.
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    if (!canEditProblem()) {
+      message.textContent = "You do not have permission to edit problems.";
+      return;
+    }
+
+    if (!title.value.trim() || !statement.value.trim()) {
+      message.textContent = "Title and statement cannot be empty.";
+      return;
+    }
+
+    const difficultyValue = difficulty.value === ""
+      ? null
+      : Number(difficulty.value);
+
+    if (
+      difficultyValue !== null &&
+      (!Number.isInteger(difficultyValue) ||
+        difficultyValue < 1 ||
+        difficultyValue > 14)
+    ) {
+      message.textContent = "Difficulty must be between 1 and 14.";
+      return;
+    }
+
+    save.disabled = true;
+    message.textContent = "Saving...";
+
+    const updatedProblem = {
+      title: title.value.trim(),
+      statement: statement.value.trim(),
+      topic: topic.value,
+      difficulty: difficultyValue,
+      source: source.value.trim() || null,
+      proposer: proposer.value.trim() || null,
+      tags: tags.value.split(",").map(x => x.trim()).filter(Boolean),
+      proposer_note: proposerNote.value.trim() || null,
+      see_also: seeAlso.value.split("\\n").map(x => x.trim()).filter(Boolean)
+    };
+
+    try {
+      const { error } = await db
+        .from("problems")
+        .update(updatedProblem)
+        .eq("id", problemId);
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      message.textContent = "Problem updated successfully.";
+      await loadProblem();
+    } catch (error) {
+      console.error("Problem update failed:", error);
+      message.textContent = "Could not save the problem. Please try again.";
+    } finally {
+      save.disabled = false;
+    }
   });
 
   const heading = document.createElement("h3");
@@ -294,63 +354,6 @@ function openProblemEditor(data) {
   save.type = "submit";
   save.className = "btn btn-primary";
   save.textContent = "Save changes";
-
-  save.addEventListener("click", async function (event) {
-    event.preventDefault();
-
-    if (!canEditProblem()) {
-      message.textContent = "You do not have permission to edit problems.";
-      return;
-    }
-
-    if (!title.value.trim() || !statement.value.trim()) {
-      message.textContent = "Title and statement cannot be empty.";
-      return;
-    }
-
-    const difficultyValue = difficulty.value === ""
-      ? null
-      : Number(difficulty.value);
-
-    if (
-      difficultyValue !== null &&
-      (!Number.isInteger(difficultyValue) ||
-        difficultyValue < 1 ||
-        difficultyValue > 14)
-    ) {
-      message.textContent = "Difficulty must be between 1 and 14.";
-      return;
-    }
-
-    save.disabled = true;
-    message.textContent = "Saving...";
-
-    const updatedProblem = {
-      title: title.value.trim(),
-      statement: statement.value.trim(),
-      topic: topic.value,
-      difficulty: difficultyValue,
-      source: source.value.trim() || null,
-      proposer: proposer.value.trim() || null,
-      tags: tags.value.split(",").map(x => x.trim()).filter(Boolean),
-      proposer_note: proposerNote.value.trim() || null,
-      see_also: seeAlso.value.split("\n").map(x => x.trim()).filter(Boolean)
-    };
-
-    const { error } = await db
-      .from("problems")
-      .update(updatedProblem)
-      .eq("id", problemId);
-
-    if (error) {
-      message.textContent = error.message;
-      save.disabled = false;
-      return;
-    }
-
-    message.textContent = "Problem updated successfully.";
-    await loadProblem();
-  });
 
   const cancel = document.createElement("button");
   cancel.type = "button";
