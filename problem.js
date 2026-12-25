@@ -243,7 +243,7 @@ function openProblemEditor(data) {
       proposer: proposer.value.trim() || null,
       tags: tags.value.split(",").map(x => x.trim()).filter(Boolean),
       proposer_note: proposerNote.value.trim() || null,
-      see_also: seeAlso.value.split("\\n").map(x => x.trim()).filter(Boolean)
+      see_also: seeAlso.value.split("\n").map(x => x.trim()).filter(Boolean)
     };
 
     try {
