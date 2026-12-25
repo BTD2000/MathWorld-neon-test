@@ -6,7 +6,7 @@
 // Cache-busting version uses semantic versioning (MAJOR.MINOR.PATCH).
 // Major: +1 and reset the others; minor: +1 and reset patch; patch: +1.
 // Update this value and the matching ?v= value in every HTML page together.
-const ASSET_VERSION = "1.0.6";
+const ASSET_VERSION = "1.0.7";
 const SDK_URL = "https://esm.sh/@neon/neon-js@0.10.3?bundle";
 
 const NEON_AUTH_URL =
