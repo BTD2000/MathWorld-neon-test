@@ -53,7 +53,7 @@ jobs:
           const missing = [];
           const cacheMismatches = [];
           const bootstrapSource = fs.readFileSync('neon-bootstrap.js', 'utf8');
-          const versionMatch = bootstrapSource.match(/const\\s+ASSET_VERSION\\s*=\\s*["']([^"']+)["']/);
+          const versionMatch = bootstrapSource.match(/const\s+ASSET_VERSION\s*=\s*["']([^"']+)["']/);
 
           if (!versionMatch) {
             console.error('Could not determine ASSET_VERSION from neon-bootstrap.js.');
