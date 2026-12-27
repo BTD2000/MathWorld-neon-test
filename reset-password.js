@@ -2,7 +2,7 @@
 (async function () {
   const form = document.getElementById("resetPasswordForm");
   const message = document.getElementById("resetMessage");
-  const loginLink = document.getElementById("loginLink");
+  const loginLink = document.getElementById("resetLoginLink");
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
 
