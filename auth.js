@@ -201,3 +201,6 @@ authForm.addEventListener("submit", async event => {
     submitButton.disabled = false;
   }
 });
+
+// Signals that the page-specific auth handlers are attached.
+window.MathWorldAuthReady = true;
