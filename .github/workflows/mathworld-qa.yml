@@ -66,7 +66,7 @@ jobs:
             const html = fs.readFileSync(htmlFile, 'utf8');
 
             for (const asset of ['style.css', 'neon-bootstrap.js']) {
-              const pattern = new RegExp(asset.replace('.', '\\\\.') + '\\\\?v=([^"\\'&\\\\s]+)', 'g');
+              const pattern = new RegExp(asset.replace('.', '\\\\.') + '\\\\?v=([^"&\\\\s]+)', 'g');
               const matches = [...html.matchAll(pattern)];
               if (matches.length === 0) {
                 cacheMismatches.push(htmlFile + ' -> missing cache-busted reference for ' + asset);
