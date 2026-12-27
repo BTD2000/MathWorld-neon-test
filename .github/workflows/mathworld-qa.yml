@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   static-checks:
-    name: JavaScript and HTML reference checks
+    name: JavaScript syntax and local asset references
     runs-on: ubuntu-latest
     steps:
       - name: Check out test repository
@@ -27,13 +27,13 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check JavaScript syntax
+      - name: Check all JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find . -maxdepth 1 -type f -name '*.js' -print0)
+          mapfile -d '' files < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0)
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "No root-level JavaScript files found."
+            echo "No JavaScript files found."
             exit 1
           fi
           for file in "${files[@]}"; do
@@ -41,27 +41,41 @@ jobs:
             node --check "$file"
           done
 
-      - name: Check local script references in HTML
+      - name: Check local HTML asset references
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
 
-          const htmlFiles = fs.readdirSync('.').filter(name => name.endsWith('.html'));
+          const htmlFiles = fs.readdirSync('.', { recursive: true })
+            .filter(name => typeof name === 'string' && name.endsWith('.html'));
           const missing = [];
 
           for (const htmlFile of htmlFiles) {
             const html = fs.readFileSync(htmlFile, 'utf8');
-            const scriptTags = html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi);
+            const refs = [
+              ...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi),
+              ...html.matchAll(/<script\b[^>]*\bdata-neon-src\s*=\s*["']([^"']+)["'][^>]*>/gi),
+              ...html.matchAll(/<link\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>/gi),
+              ...html.matchAll(/<(?:img|source)\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)
+            ];
 
-            for (const match of scriptTags) {
+            for (const match of refs) {
               const src = match[1].trim();
-              if (!src || /^(?:[a-z]+:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('#')) {
+              if (!src || /^(?:[a-z]+:)?\/\//i.test(src) ||
+                  /^(?:data:|blob:|mailto:|tel:|javascript:|#)/i.test(src)) {
                 continue;
               }
 
-              const pathname = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+              let pathname;
+              try {
+                pathname = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+              } catch {
+                missing.push(`${htmlFile} -> invalid encoded path: ${src}`);
+                continue;
+              }
+
               const target = pathname.startsWith('/')
                 ? path.join('.', pathname.replace(/^\/+/, ''))
                 : path.join(path.dirname(htmlFile), pathname);
@@ -73,12 +87,12 @@ jobs:
           }
 
           if (missing.length) {
-            console.error('Missing local script files:');
+            console.error('Missing local HTML asset files:');
             for (const item of missing) console.error(` - ${item}`);
             process.exit(1);
           }
 
-          console.log(`Checked local script references in ${htmlFiles.length} HTML files.`);
+          console.log(`Checked local script, stylesheet, and image references in ${htmlFiles.length} HTML files.`);
           NODE
 
   deployed-smoke-test:
