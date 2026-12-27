@@ -1,6 +1,6 @@
 /* =====================================================
    FILE: auth.js
-   PURPOSE: Handle Neon email sign-up, OTP verification, and login.
+   PURPOSE: Handle Neon email sign-up, OTP verification, login and password recovery.
    ===================================================== */
 
 const mode = document.body.dataset.mode;
@@ -27,30 +27,42 @@ function getPendingSignup() {
 }
 
 async function createProfile(username) {
-  const { error } = await db.rpc("create_my_profile", {
-    chosen_username: username
-  });
-
+  const { error } = await db.rpc("create_my_profile", { chosen_username: username });
   if (error) {
-    if (error.code === "23505") {
-      throw new Error("That username is already taken. Please choose another one.");
-    }
+    if (error.code === "23505") throw new Error("That username is already taken. Please choose another one.");
     throw error;
   }
 }
 
-// Password reset is temporarily disabled in this migration preview.
-// Neon Managed Auth does not support the old Supabase updateUser password flow.
+if (new URLSearchParams(window.location.search).get("reset") === "success") {
+  showMessage("Your password has been reset. You can now log in with your new password.");
+}
+
 if (forgotPasswordButton) {
-  forgotPasswordButton.addEventListener("click", () => {
-    showMessage(
-      "Password recovery is not available in this Neon test preview yet. Please use an account whose password you know.",
-      true
-    );
+  forgotPasswordButton.addEventListener("click", async () => {
+    const emailInput = document.getElementById("email");
+    const email = emailInput?.value.trim() || "";
+    if (!email || !emailInput.checkValidity()) {
+      showMessage("Enter a valid email address first.", true);
+      emailInput?.focus();
+      return;
+    }
+
+    forgotPasswordButton.disabled = true;
+    try {
+      const redirectTo = new URL("reset-password.html", window.location.href).href;
+      const { error } = await db.auth.requestPasswordReset({ email, redirectTo });
+      if (error) throw error;
+      showMessage("If an account exists for that email, a password reset link has been sent. Check your inbox.");
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      showMessage("We could not send a password reset email right now. Please try again later.", true);
+    } finally {
+      forgotPasswordButton.disabled = false;
+    }
   });
 }
 
-// Already logged in? Go to the home page.
 (async function () {
   try {
     const user = await getVerifiedUser();
@@ -68,32 +80,22 @@ async function handleSignup(email, password) {
     showMessage("Use 3 to 30 letters, numbers or underscores for your username.", true);
     return;
   }
-
   if (password !== confirmation) {
     showMessage("The two passwords do not match.", true);
     return;
   }
 
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { username }
-    }
-  });
-
+  const { data, error } = await db.auth.signUp({ email, password, options: { data: { username } } });
   if (error) {
     showMessage(error.message, true);
     return;
   }
-
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     showMessage("This email is already registered. Try logging in instead.", true);
     return;
   }
 
   localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ email, username }));
-
   if (data.session) {
     try {
       await createProfile(username);
@@ -127,33 +129,17 @@ if (verifyEmailButton) {
 
     verifyEmailButton.disabled = true;
     try {
-      // Verification may already have succeeded in another tab or on an
-      // earlier click. Neon OTPs are single-use, so check for the matching
-      // authenticated session before submitting the code again.
       const { data: existingUserData, error: sessionCheckError } = await db.auth.getUser();
       const existingEmail = existingUserData?.user?.email?.toLowerCase();
       const pendingEmail = pending.email.toLowerCase();
-
-      if (sessionCheckError) {
-        throw sessionCheckError;
-      }
+      if (sessionCheckError) throw sessionCheckError;
 
       if (existingEmail !== pendingEmail) {
-        const { error } = await db.auth.verifyOtp({
-          email: pending.email,
-          token,
-          type: "signup"
-        });
-
-        // Verification can complete between the session check and the OTP
-        // request (for example, in another tab). Accept the result only if
-        // Neon now reports a session for this exact pending email.
+        const { error } = await db.auth.verifyOtp({ email: pending.email, token, type: "signup" });
         if (error) {
           const { data: userData, error: userError } = await db.auth.getUser();
           const signedInEmail = userData?.user?.email?.toLowerCase();
-          if (userError || signedInEmail !== pendingEmail) {
-            throw error;
-          }
+          if (userError || signedInEmail !== pendingEmail) throw error;
         }
       }
 
@@ -176,7 +162,6 @@ async function handleLogin(email, password) {
   }
 
   const { error } = await db.auth.signInWithPassword({ email, password });
-
   if (error) {
     showMessage(
       error.message.toLowerCase().includes("email not verified") ||
@@ -194,7 +179,6 @@ async function handleLogin(email, password) {
     await db.auth.signOut();
     return;
   }
-
   window.location.replace("index.html");
 }
 
