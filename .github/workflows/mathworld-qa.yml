@@ -51,9 +51,34 @@ jobs:
           const htmlFiles = fs.readdirSync('.', { recursive: true })
             .filter(name => typeof name === 'string' && name.endsWith('.html'));
           const missing = [];
+          const cacheMismatches = [];
+          const bootstrapSource = fs.readFileSync('neon-bootstrap.js', 'utf8');
+          const versionMatch = bootstrapSource.match(/const\\s+ASSET_VERSION\\s*=\\s*["']([^"']+)["']/);
+
+          if (!versionMatch) {
+            console.error('Could not determine ASSET_VERSION from neon-bootstrap.js.');
+            process.exit(1);
+          }
+
+          const expectedVersion = versionMatch[1];
 
           for (const htmlFile of htmlFiles) {
             const html = fs.readFileSync(htmlFile, 'utf8');
+
+            for (const asset of ['style.css', 'neon-bootstrap.js']) {
+              const pattern = new RegExp(asset.replace('.', '\\\\.') + '\\\\?v=([^"\\'&\\\\s]+)', 'g');
+              const matches = [...html.matchAll(pattern)];
+              if (matches.length === 0) {
+                cacheMismatches.push(htmlFile + ' -> missing cache-busted reference for ' + asset);
+              } else {
+                for (const match of matches) {
+                  if (match[1] !== expectedVersion) {
+                    cacheMismatches.push(htmlFile + ' -> ' + asset + ' uses ' + match[1] + ', expected ' + expectedVersion);
+                  }
+                }
+              }
+            }
+
             const refs = [
               ...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi),
               ...html.matchAll(/<script\b[^>]*\bdata-neon-src\s*=\s*["']([^"']+)["'][^>]*>/gi),
@@ -92,7 +117,13 @@ jobs:
             process.exit(1);
           }
 
-          console.log(`Checked local script, stylesheet, and image references in ${htmlFiles.length} HTML files.`);
+          if (cacheMismatches.length) {
+            console.error('Asset cache-version mismatches:');
+            for (const item of cacheMismatches) console.error(` - ${item}`);
+            process.exit(1);
+          }
+
+          console.log(`Checked local assets and cache version ${expectedVersion} in ${htmlFiles.length} HTML files.`);
           NODE
 
   deployed-smoke-test:
