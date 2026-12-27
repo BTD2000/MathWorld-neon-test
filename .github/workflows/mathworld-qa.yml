@@ -65,16 +65,16 @@ jobs:
           for (const htmlFile of htmlFiles) {
             const html = fs.readFileSync(htmlFile, 'utf8');
 
-            const assetRefs = html.match(/(?:style\\.css|neon-bootstrap\\.js)\\?v=[^"'&\\s]+/g) || [];
             for (const asset of ['style.css', 'neon-bootstrap.js']) {
-              const matches = assetRefs.filter(ref => ref.startsWith(asset + '?v='));
+              const escapedAsset = asset.replace(/[.]/g, '[.]');
+              const pattern = new RegExp(escapedAsset + '[?]v=([^"' + String.fromCharCode(39) + '&\\s]+)', 'g');
+              const matches = [...html.matchAll(pattern)];
               if (matches.length === 0) {
                 cacheMismatches.push(htmlFile + ' -> missing cache-busted reference for ' + asset);
               } else {
-                for (const ref of matches) {
-                  const actualVersion = ref.split('?v=')[1];
-                  if (actualVersion !== expectedVersion) {
-                    cacheMismatches.push(htmlFile + ' -> ' + asset + ' uses ' + actualVersion + ', expected ' + expectedVersion);
+                for (const match of matches) {
+                  if (match[1] !== expectedVersion) {
+                    cacheMismatches.push(htmlFile + ' -> ' + asset + ' uses ' + match[1] + ', expected ' + expectedVersion);
                   }
                 }
               }
