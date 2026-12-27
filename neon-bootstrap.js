@@ -5,7 +5,7 @@
  */
 // Cache-busting version uses semantic versioning (MAJOR.MINOR.PATCH).
 // Major: +1 and reset the others; minor: +1 and reset patch; patch: +1.
-const ASSET_VERSION = "1.0.10";
+const ASSET_VERSION = "1.0.11";
 const SDK_URL = "https://esm.sh/@neon/neon-js@0.10.3?bundle";
 
 const NEON_AUTH_URL =
@@ -54,6 +54,14 @@ try {
           email, password,
           name: options.data?.username || options.data?.displayName || "MathWorld Member"
         });
+
+        // Do not swallow Better Auth sign-up errors (for example, an email
+        // that already has an account). They must reach auth.js before the
+        // verification-code section is shown.
+        if (result.error) {
+          return { data: { user: null, session: null }, error: result.error };
+        }
+
         const sessionResult = await neonAuth.getSession();
         return {
           data: {
