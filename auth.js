@@ -72,26 +72,94 @@ if (forgotPasswordButton) {
   }
 })();
 
+function getSignupErrorMessage(error) {
+  const message = String(error?.message || "").toLowerCase();
+  const code = String(error?.code || "").toLowerCase();
+
+  if (
+    code.includes("user_already_exists") ||
+    code.includes("email_already_exists") ||
+    message.includes("already exists") ||
+    message.includes("already registered") ||
+    message.includes("email is already") ||
+    message.includes("email already") ||
+    message.includes("user exists")
+  ) {
+    return "An account with this email already exists. Please log in or reset your password.";
+  }
+  if (message.includes("password") && (message.includes("weak") || message.includes("short") || message.includes("length"))) {
+    return "Your password does not meet the security requirements. Use at least 8 characters.";
+  }
+  return "We could not create your account. Please check your details and try again.";
+}
+
 async function handleSignup(email, password) {
-  const username = document.getElementById("username").value.trim();
+  const usernameInput = document.getElementById("username");
+  const emailInput = document.getElementById("email");
+  const username = usernameInput.value.trim();
   const confirmation = document.getElementById("confirmPassword").value;
 
+  // Validate every field locally before making any request that could send an OTP.
   if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) {
     showMessage("Use 3 to 30 letters, numbers or underscores for your username.", true);
+    usernameInput.focus();
+    return;
+  }
+  if (!email || !emailInput.checkValidity()) {
+    showMessage("Enter a valid email address.", true);
+    emailInput.focus();
+    return;
+  }
+  if (password.length < 8) {
+    showMessage("Your password must contain at least 8 characters.", true);
+    document.getElementById("password").focus();
     return;
   }
   if (password !== confirmation) {
     showMessage("The two passwords do not match.", true);
+    document.getElementById("confirmPassword").focus();
     return;
   }
 
-  const { data, error } = await db.auth.signUp({ email, password, options: { data: { username } } });
+  // Check username availability first. If this check fails, stop rather than
+  // sending an OTP and discovering the conflict only after verification.
+  let usernameCheck;
+  try {
+    usernameCheck = await db
+      .from("profiles")
+      .select("id")
+      .eq("username", username)
+      .maybeSingle();
+  } catch (error) {
+    console.error("Username availability check failed:", error);
+    showMessage("We could not check username availability. Please try again.", true);
+    return;
+  }
+
+  if (usernameCheck.error) {
+    console.error("Username availability check failed:", usernameCheck.error);
+    showMessage("We could not check username availability. Please try again.", true);
+    return;
+  }
+  if (usernameCheck.data) {
+    showMessage("That username is already taken. Please choose another one.", true);
+    usernameInput.focus();
+    return;
+  }
+
+  // Neon Auth rejects an existing email during sign-up. Handle that response
+  // here, before exposing the verification-code section.
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { username } }
+  });
   if (error) {
-    showMessage(error.message, true);
+    showMessage(getSignupErrorMessage(error), true);
     return;
   }
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    showMessage("This email is already registered. Try logging in instead.", true);
+    showMessage("An account with this email already exists. Please log in or reset your password.", true);
     return;
   }
 
